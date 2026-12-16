@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quản lí thời gian hiệu quả — Phạm Nguyễn Gia Huy</title>
+<meta name="claude:search" content="Website kể chuyện một trang cho bài Giáo dục công dân về quản lí thời gian hiệu quả. Nền tối xanh navy với ánh sáng gradient trôi chậm, tên chữ 3D thu nhỏ về góc trái khi cuộn, sơ đồ tư duy vẽ dần và quy trình bảy bước. Phong cách điện ảnh tối giản, giống trang giới thiệu sản phẩm cao cấp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== 1. Biến & nền tảng ===== */
+:root{--bg:#07111F;--navy:#10233F;--cy:#69E5FF;--tx:#F4F7FC;--mu:#A9B9D3;--vi:#A99BFF;
+--e:cubic-bezier(.16,1,.3,1);--b:cubic-bezier(.34,1.56,.64,1);
+--pad:clamp(20px,5vw,64px);--gx:max(var(--pad),calc((100vw - 1180px)/2));
+color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(70px + env(safe-area-inset-top,0px));background:var(--bg)}
+body{font:400 clamp(1rem,.95rem + .25vw,1.1rem)/1.75 "Montserrat","Segoe UI",system-ui,sans-serif;color:var(--tx);background:var(--bg);overflow-x:clip}
+:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+ul{list-style:none;padding:0}
+main{position:relative;z-index:1}
+
+/* ===== 2. Nền gradient động ===== */
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:radial-gradient(120% 80% at 50% 0,var(--navy),var(--bg) 72%);--glow:.8}
+#par{position:absolute;inset:0;will-change:transform}
+.bl{position:absolute;width:62vmax;height:62vmax;border-radius:50%;background:radial-gradient(circle,var(--c) 0,transparent 62%);transition:opacity 2.4s ease;
+transform:translate3d(0,calc(var(--sy,0)*var(--k)*1px),0);will-change:transform}
+.bl i{position:absolute;inset:0;border-radius:50%;background:inherit;animation:drift var(--t) ease-in-out infinite alternate}
+.b1{--c:rgba(60,130,255,.55);--k:-.05;--t:26s;left:-20vmax;top:-18vmax;opacity:calc(.35 + var(--glow)*.5)}
+.b2{--c:rgba(105,229,255,.38);--k:-.09;--t:32s;right:-24vmax;top:18vh;opacity:calc(.2 + var(--glow)*.6)}
+.b3{--c:rgba(140,110,255,.42);--k:-.03;--t:38s;left:10vw;bottom:-34vmax;opacity:calc(.25 + var(--glow)*.4)}
+.b4{--c:rgba(40,100,200,.4);--k:-.07;--t:29s;left:38vw;top:30vh;width:36vmax;height:36vmax;opacity:calc(.1 + var(--glow)*.4)}
+.b2 i{animation-direction:alternate-reverse}.b3 i{animation-delay:-9s}
+@keyframes drift{from{translate:0 0;scale:1}50%{translate:9vmax -5vmax;scale:1.14}to{translate:-6vmax 8vmax;scale:.92}}
+#cur{position:absolute;left:-210px;top:-210px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(105,229,255,.14),transparent 65%);will-change:transform}
+#sp{position:fixed;z-index:25;right:calc(10px + env(safe-area-inset-right,0px));top:25%;height:50%;width:2px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+#sp i{display:block;height:100%;background:linear-gradient(var(--cy),var(--vi));transform-origin:top;transform:scaleY(0)}
+.idle *{animation-play-state:paused!important}
+
+/* ===== 3. Tên 3D (một phần tử duy nhất, morph bằng JS) ===== */
+#name{position:fixed;left:0;top:0;z-index:30;white-space:nowrap;font-weight:900;font-size:clamp(1.5rem,6.2vw,6.5rem);line-height:1.3;letter-spacing:.01em;
+transform-origin:50% 50%;pointer-events:none;will-change:transform;--d:1;--gl:0;filter:drop-shadow(0 0 calc(var(--gl)*16px) rgba(105,229,255,.8))}
+#name.live{pointer-events:auto}
+.nm-in{position:relative;display:block;transition:transform .8s var(--b)}
+#name .nm-in{animation:flip 1.8s var(--e) .2s backwards}
+@keyframes flip{from{opacity:0;transform:perspective(900px) rotateX(-85deg) translateY(50px)}}
+#name.hot .nm-in{transform:translate3d(0,-4px,0) scale(1.025)}
+.face{display:block;background:linear-gradient(100deg,#9fdcff 0,#fff 30%,var(--cy) 48%,#fff 62%,#c3bcff 100%);background-size:260% 100%;
+-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:shine 7s ease-in-out infinite alternate;transition:filter .4s}
+#name.hot .face{filter:brightness(1.18)}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+.ext{position:absolute;inset:0;color:#0b3552;--d:var(--d,.6);
+text-shadow:calc(var(--d)*1.4px) calc(var(--d)*1.4px) 0 #14587a,calc(var(--d)*2.8px) calc(var(--d)*2.8px) 0 #114f6f,calc(var(--d)*4.2px) calc(var(--d)*4.2px) 0 #0f4766,
+calc(var(--d)*5.6px) calc(var(--d)*5.6px) 0 #0d405d,calc(var(--d)*7px) calc(var(--d)*7px) 0 #0b3853,calc(var(--d)*8.4px) calc(var(--d)*8.4px) 0 #09304a,
+0 calc(var(--d)*16px) calc(var(--d)*26px) rgba(0,0,0,.55)}
+#hero{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 var(--pad)}
+#spacer{width:1px}
+.hs{opacity:max(0,calc(1 - var(--p,0)*3));transform:translate3d(0,calc(var(--p,0)*-34px),0)}
+.hero-t{animation:rise 1.6s var(--e) 1s backwards}
+@keyframes rise{from{opacity:0;translate:0 24px}}
+.k1{font-weight:700;letter-spacing:.34em;font-size:clamp(.72rem,1.7vw,1rem);color:var(--cy);margin-top:clamp(10px,2vh,24px)}
+.k2{font-weight:300;letter-spacing:.2em;font-size:clamp(1rem,2.7vw,1.7rem);margin-top:8px}
+.k3{color:var(--mu);font-style:italic;margin-top:clamp(18px,4vh,40px);max-width:32ch}
+.cue{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom,0px));left:50%;width:22px;height:38px;margin-left:-11px;border:1.5px solid rgba(105,229,255,.6);border-radius:12px}
+.cue::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--cy);box-shadow:0 0 10px var(--cy);animation:cue 2.4s var(--e) infinite}
+@keyframes cue{0%{translate:0 0;opacity:0}30%{opacity:1}100%{translate:0 14px;opacity:0}}
+
+/* Thanh trên: tên nằm ở góc trái, điều hướng xuất hiện stagger */
+#bar{position:fixed;inset:0 0 auto;z-index:20;height:calc(66px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--gx) 0;display:flex;justify-content:flex-end;align-items:center;gap:4px;
+background:linear-gradient(var(--bg) 25%,rgba(7,17,31,0));opacity:0;transition:opacity .9s var(--e);pointer-events:none}
+#bar.on{opacity:1}
+#bar a{pointer-events:auto;color:var(--mu);text-decoration:none;font-size:.78rem;font-weight:600;letter-spacing:.04em;padding:8px 12px;border-radius:999px;border:1px solid transparent;
+opacity:0;transform:translate3d(0,-10px,0);transition:opacity .8s var(--e),transform .8s var(--e),color .3s,border-color .3s,background .3s}
+#bar.on a{opacity:1;transform:none;transition-delay:calc(var(--i)*80ms + 250ms),calc(var(--i)*80ms + 250ms),0s,0s,0s}
+#bar a:hover{color:var(--cy);border-color:rgba(105,229,255,.45);background:rgba(105,229,255,.08)}
+
+/* ===== 4. Bố cục các phần ===== */
+.sec{position:relative;padding:clamp(90px,16vh,170px) var(--gx)}
+.sec>*{position:relative;z-index:1}
+.sec>.orbit{position:absolute;z-index:0}
+.lead{color:var(--mu);max-width:60ch;margin-top:26px}
+.h2{font-weight:800;font-size:clamp(1.9rem,4.4vw,3.4rem);line-height:1.22;padding-block:.08em;max-width:22ch;
+background:linear-gradient(100deg,#fff,#bfeaff 55%,var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{display:inline-block;font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--cy);margin-bottom:18px}
+.rv{opacity:0;transform:translate3d(0,34px,0);transition:opacity 1.1s var(--e),transform 1.3s var(--e);transition-delay:var(--dl,0s)}
+.rv.in{opacity:1;transform:none}
+.wr{perspective:700px}
+.w{display:inline-block;opacity:0;transform:translate3d(0,.6em,0) rotateX(-70deg);transform-origin:50% 100%;transition:opacity .9s var(--e),transform 1.1s var(--e),color .3s,text-shadow .3s;transition-delay:calc(var(--i)*70ms)}
+.wr.in .w{opacity:1;transform:none}
+.wr.in .w:hover{transform:translate3d(0,-4px,0);color:var(--cy);text-shadow:0 0 18px rgba(105,229,255,.7);transition-delay:0s;transition-duration:.4s}
+
+/* Phần 1 — trích dẫn */
+.orbit{right:-12%;top:50%;width:min(86vw,820px);aspect-ratio:1;translate:0 -50%;opacity:.55;animation:spin 140s linear infinite;pointer-events:none}
+@keyframes spin{to{rotate:360deg}}
+.sec:not(.vis) .orbit,.sec:not(.vis) .mmc{animation-play-state:paused}
+.q{font-weight:300;font-size:clamp(1.8rem,5.2vw,4.4rem);line-height:1.3;max-width:18ch;margin-top:20px;text-shadow:0 0 40px rgba(105,229,255,.18)}
+.q+cite{display:block;font-style:normal;font-weight:600;color:var(--cy);margin-top:26px;letter-spacing:.06em}
+.intro{max-width:56ch;margin-top:clamp(50px,9vh,100px);color:var(--mu)}
+.intro b{color:var(--tx);font-weight:500}
+
+/* Phần 2 — lợi ích bất đối xứng */
+.bw{display:grid;grid-template-columns:repeat(12,1fr);gap:50px 30px;margin-top:70px}
+.ben{position:relative;padding-top:26px;border-top:1px solid rgba(255,255,255,.16);transition:transform .8s var(--b),border-color .4s,box-shadow .4s}
+.ben::before{content:"";position:absolute;left:0;top:-4px;width:7px;height:7px;border-radius:50%;background:var(--cy);transition:box-shadow .4s}
+.ben:hover{transform:translate3d(0,-7px,0);border-color:var(--cy);box-shadow:0 -1px 0 var(--cy)}
+.ben:hover::before{box-shadow:0 0 16px 5px var(--cy)}
+.ben .n{display:block;font-weight:900;line-height:1;font-size:clamp(2.6rem,5vw,4rem);color:transparent;-webkit-text-stroke:1px rgba(105,229,255,.5);transition:-webkit-text-stroke-color .4s}
+.ben:hover .n{-webkit-text-stroke-color:var(--cy)}
+.ben h3{font-weight:700;font-size:clamp(1.15rem,2vw,1.5rem);line-height:1.3;margin:12px 0 10px;transition:color .4s,text-shadow .4s}
+.ben:hover h3{text-shadow:0 0 20px rgba(105,229,255,.35)}
+.ben em{font-style:normal}
+.ben:hover em{background:linear-gradient(100deg,var(--cy),var(--vi));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ben p{color:var(--mu);max-width:42ch}
+.b-1{grid-column:1/8}.b-1 .n{font-size:clamp(5rem,12vw,10rem)}.b-1 h3{font-size:clamp(1.6rem,3.4vw,2.6rem)}.b-1 p{font-size:1.1em}
+.b-2{grid-column:9/13;margin-top:80px}.b-3{grid-column:2/7}.b-4{grid-column:8/13;margin-top:50px}.b-5{grid-column:4/12}
+
+/* Phần 3 — hệ quả: tín hiệu lệch quỹ đạo rồi ổn định */
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,48px);margin-top:70px}
+.col{padding:4px 0 4px 26px;border-left:2px dashed rgba(169,155,255,.55);opacity:0;transform:translate3d(0,var(--oy),0) rotate(var(--ro));transition:opacity 1.2s var(--e),transform 2.8s var(--e),border-color 2s}
+.col.in{opacity:1;transform:none;border-left-color:rgba(105,229,255,.7)}
+.col h3{font-size:1.1rem;font-weight:700;margin-bottom:14px;color:var(--vi);transition:color 2s}
+.col.in h3{color:var(--cy)}
+.col li{position:relative;padding:0 0 12px 18px;color:var(--mu)}
+.col li::before{content:"";position:absolute;left:0;top:.72em;width:7px;height:2px;background:currentColor}
+
+/* Phần 4 — sơ đồ tư duy */
+.mm{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:170px 150px;margin-top:70px}
+.mm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ln{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:.75;transition:stroke-dashoffset 1.5s var(--e) calc(.3s + var(--i)*.18s),stroke-width .3s,opacity .3s,filter .3s}
+.mm.in .ln{stroke-dashoffset:0}
+.ln.hi{stroke-width:3.2;opacity:1;filter:drop-shadow(0 0 6px var(--c))}
+.mmc{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:2;width:240px;padding:18px 20px;border-radius:999px;text-align:center;font-weight:800;font-size:.86rem;line-height:1.4;letter-spacing:.05em;
+background:radial-gradient(circle at 30% 20%,#1d4f80,var(--navy));border:1px solid rgba(105,229,255,.65);box-shadow:0 0 40px rgba(105,229,255,.35),inset 0 0 22px rgba(105,229,255,.18);
+opacity:0;scale:.7;transition:opacity 1s var(--e),scale 1.2s var(--b)}
+.mm.in .mmc{opacity:1;scale:1}
+.mm.in .mmc{animation:pulse 5s ease-in-out 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 60px rgba(105,229,255,.5),inset 0 0 26px rgba(105,229,255,.25)}}
+.br{position:relative;z-index:1;padding:22px 24px 24px;border-radius:20px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);
+background:linear-gradient(160deg,rgba(24,52,92,.72),rgba(12,28,52,.85));opacity:0;transition:border-color .3s,box-shadow .4s,filter .4s,transform .6s var(--b)}
+.mm.in .br{animation:up 1.1s var(--e) calc(.9s + var(--i)*.22s) both}
+@keyframes up{from{opacity:0;translate:0 26px}to{opacity:1;translate:0 0}}
+.br:hover,.br:focus-visible,.br.act{border-color:var(--c);box-shadow:0 0 34px color-mix(in srgb,var(--c) 28%,transparent);transform:translate3d(0,-4px,0)}
+.mm.dim .br:not(.act){filter:brightness(.62)}
+.br h3{display:flex;align-items:center;gap:12px;font-size:1.05rem;font-weight:700;margin-bottom:16px}
+.br h3 small{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#07111F;font-weight:800;font-size:.8rem;flex:none}
+.br ul{display:flex;flex-wrap:wrap;gap:8px}
+.br li{padding:6px 13px;border-radius:999px;font-size:.86rem;line-height:1.4;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);transition:background .3s,border-color .3s,color .3s}
+.br:hover li{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.br li:hover{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c);color:#fff}
+
+/* Phần 5 — tuyến đường 7 bước */
+.route{position:relative;margin-top:70px;padding-left:88px}
+.rl{position:absolute;left:27px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.1)}
+.rf{position:absolute;inset:0;background:linear-gradient(var(--cy),var(--vi));transform-origin:top;transform:scaleY(0);box-shadow:0 0 14px var(--cy)}
+.st{position:relative;padding-bottom:54px;opacity:.32;transition:opacity .9s var(--e)}
+.st.on{opacity:1}
+.nd{position:absolute;left:-88px;top:-2px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;--c:hsl(calc(185 + var(--i)*15) 90% 66%);
+background:conic-gradient(var(--c) calc(var(--i)/7*360deg),rgba(255,255,255,.12) 0);transition:box-shadow .8s,scale .8s var(--b)}
+.nd::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--bg)}
+.nd b{position:relative;color:var(--c)}
+.st.on .nd{box-shadow:0 0 22px color-mix(in srgb,var(--c) 55%,transparent);scale:1.08}
+.st h3{font-size:clamp(1.15rem,2.2vw,1.5rem);font-weight:700;line-height:1.3}
+.st p{color:var(--mu);max-width:50ch;margin-top:6px}
+.msg{margin-top:20px;font-weight:300;font-size:clamp(1.3rem,3.2vw,2.3rem);line-height:1.4;border-left:3px solid var(--cy);padding-left:24px;max-width:26ch}
+.msg b{font-weight:700;color:var(--cy)}
+
+/* Phần 6 — kết luận */
+.end{text-align:center;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+.end .orbit{left:50%;right:auto;translate:-50% -50%;opacity:.5;scale:1.9;transition:scale 3.2s var(--e)}
+.end.in .orbit{scale:1}
+.end .h2{margin-inline:auto}
+.end .lead{margin-inline:auto;color:var(--tx)}
+.fin{font-weight:300;font-size:clamp(1.2rem,2.8vw,1.9rem);line-height:1.55;max-width:34ch;margin:50px auto 0}
+.sig{position:relative;display:inline-block;margin-top:clamp(60px,12vh,120px);font-weight:900;font-size:clamp(1.3rem,4.6vw,3rem);line-height:1.3;white-space:nowrap;--d:.7;
+transform:perspective(900px) rotateX(5deg) rotateY(-6deg);transition:transform 1s var(--e)}
+.sig:hover{transform:perspective(900px) rotateX(0) rotateY(0) translateY(-4px)}
+.src{margin-top:18px;color:var(--mu);font-size:.85rem;letter-spacing:.06em}
+
+/* ===== 5. Responsive & reduced motion ===== */
+@media (max-width:820px){
+ .bw{display:block}.ben{margin-top:40px}.b-2,.b-4{margin-top:40px}
+ .cols{grid-template-columns:1fr}
+ .mm{grid-template-columns:1fr;gap:26px;padding-left:42px}
+ .mmc{position:relative;left:auto;top:auto;translate:none;margin:0 0 6px -42px;width:max-content;max-width:100%;border-radius:28px}
+ .mm.in .mmc{animation:none}
+ #bar a{display:none}
+ .route{padding-left:70px}.nd{left:-70px;width:46px;height:46px}.rl{left:22px}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
+ html{scroll-behavior:auto}.rv,.col,.w,.br,.mmc{opacity:1;transform:none;translate:none;scale:none}
+}
+</style>
+</head>
+<body>
+<!-- Nền động -->
+<div id="bg" aria-hidden="true"><div id="par"><div class="bl b1"><i></i></div><div class="bl b2"><i></i></div><div class="bl b3"><i></i></div><div class="bl b4"><i></i></div></div><div id="cur"></div></div>
+<div id="sp" aria-hidden="true"><i></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="orb" viewBox="0 0 400 400" fill="none">
+<circle cx="200" cy="200" r="196" stroke="rgba(105,229,255,.35)" stroke-width="1" stroke-dasharray="1 11.2"/>
+<circle cx="200" cy="200" r="150" stroke="rgba(169,155,255,.35)" stroke-width="1"/>
+<ellipse cx="200" cy="200" rx="110" ry="190" stroke="rgba(105,229,255,.25)" transform="rotate(35 200 200)"/>
+<circle cx="200" cy="200" r="86" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 7"/>
+<circle cx="350" cy="200" r="4" fill="#69E5FF"/><circle cx="105" cy="94" r="3" fill="#A99BFF"/></symbol></svg>
+
+<!-- Thanh trên + tên 3D (cùng một phần tử morph từ hero về góc trái) -->
+<nav id="bar" aria-label="Điều hướng">
+ <a href="#loi-ich" style="--i:0">Lợi ích</a><a href="#he-qua" style="--i:1">Hệ quả</a><a href="#so-do" style="--i:2">Sơ đồ</a><a href="#phuong-phap" style="--i:3">Phương pháp</a><a href="#ket-luan" style="--i:4">Kết luận</a>
+</nav>
+<h1 id="name"><span class="nm-in"><span class="ext" aria-hidden="true">PHẠM NGUYỄN GIA HUY</span><span class="face">PHẠM NGUYỄN GIA HUY</span></span></h1>
+
+<main>
+<header id="hero" data-glow=".9">
+ <div id="spacer"></div>
+ <div class="hs hero-t"><p class="k1">GIÁO DỤC CÔNG DÂN</p><p class="k2">QUẢN LÍ THỜI GIAN HIỆU QUẢ</p><p class="k3">Làm chủ thời gian, làm chủ hành trình của chính mình.</p></div>
+ <div class="cue hs" aria-hidden="true"></div>
+</header>
+
+<section class="sec" id="mo-dau" data-glow=".5">
+ <svg class="orbit" aria-hidden="true"><use href="#orb"/></svg>
+ <span class="tag rv">Mở đầu</span>
+ <p class="lead rv" style="margin-top:0">Nhà văn Benjamin Franklin từng nhắc nhở:</p>
+ <blockquote><p class="q wr split">“Bạn có thể trì hoãn, nhưng thời gian thì không.”</p><cite class="rv" style="--dl:1.2s">Benjamin Franklin</cite></blockquote>
+ <p class="intro rv">Lời nhắn ngắn gọn ấy gợi cho chúng ta suy nghĩ về cách sử dụng từng ngày trong cuộc sống. Đối với học sinh, biết phân chia thời gian hợp lí là một kĩ năng cần thiết để <b>cân bằng việc học, sinh hoạt, vui chơi</b> và theo đuổi những mục tiêu của bản thân.</p>
+</section>
+
+<section class="sec" id="loi-ich" data-glow=".75">
+ <span class="tag rv">Nội dung 1</span>
+ <h2 class="h2 rv">Vì sao cần biết quản lí thời gian?</h2>
+ <p class="lead rv">Quản lí thời gian không đơn thuần là lập thời khóa biểu, mà còn là biết lựa chọn việc cần làm và thực hiện chúng đúng lúc. Khi sắp xếp công việc hợp lí, chúng ta có thể:</p>
+ <div class="bw">
+  <article class="ben b-1 rv"><span class="n">01</span><h3>Học tập <em>chủ động</em> hơn</h3><p>Có đủ thời gian ôn bài, chuẩn bị bài mới và hoàn thành nhiệm vụ mà không phải vội vàng vào phút cuối.</p></article>
+  <article class="ben b-2 rv" style="--dl:.12s"><span class="n">02</span><h3>Giữ tinh thần <em>thoải mái</em></h3><p>Kế hoạch rõ ràng giúp giảm cảm giác rối bời khi có nhiều việc cùng lúc, đồng thời tạo khoảng thời gian nghỉ ngơi cần thiết.</p></article>
+  <article class="ben b-3 rv"><span class="n">03</span><h3>Phát triển <em>bản thân</em></h3><p>Thời gian được sử dụng hợp lí sẽ mở ra cơ hội đọc sách, rèn luyện thể thao, học kĩ năng mới và giúp đỡ gia đình.</p></article>
+  <article class="ben b-4 rv" style="--dl:.12s"><span class="n">04</span><h3>Rèn tính <em>tự giác</em> và trách nhiệm</h3><p>Việc thực hiện đúng kế hoạch giúp mỗi người hình thành thói quen kỉ luật, biết tôn trọng cam kết của mình.</p></article>
+  <article class="ben b-5 rv"><span class="n">05</span><h3>Tiến gần hơn đến <em>mục tiêu</em></h3><p>Những việc nhỏ được hoàn thành đều đặn sẽ tạo thành tiến bộ lâu dài, dù mục tiêu là cải thiện kết quả học tập hay phát triển một năng lực riêng.</p></article>
+ </div>
+</section>
+
+<section class="sec" id="he-qua" data-glow=".3">
+ <span class="tag rv">Nội dung 2</span>
+ <h2 class="h2 rv">Điều gì xảy ra khi sử dụng thời gian thiếu hợp lí?</h2>
+ <p class="lead rv">Từ nguyên nhân đến hệ quả trực tiếp, rồi ảnh hưởng lâu dài: các mốc thời gian dần lệch khỏi quỹ đạo.</p>
+ <div class="cols">
+  <div class="col" style="--oy:30px;--ro:1.6deg"><h3>Nguyên nhân</h3><ul><li>Thường xuyên trì hoãn hoặc dành quá nhiều thời gian cho điện thoại, trò chơi và những việc không cần thiết.</li></ul></div>
+  <div class="col" style="--oy:-26px;--ro:-1.4deg"><h3>Hệ quả trực tiếp</h3><ul><li>Dễ bị chậm tiến độ.</li><li>Bài tập có thể làm qua loa.</li><li>Thời gian nghỉ ngơi bị thu hẹp.</li><li>Tâm trạng trở nên căng thẳng vì luôn phải chạy theo hạn chót.</li></ul></div>
+  <div class="col" style="--oy:36px;--ro:1deg"><h3>Ảnh hưởng lâu dài</h3><ul><li>Lâu dần, những thói quen ấy có thể khiến chúng ta bỏ lỡ hoạt động bổ ích và khó duy trì mục tiêu đã đặt ra.</li></ul></div>
+ </div>
+</section>
+
+<section class="sec" id="so-do" data-glow=".55">
+ <span class="tag rv">Sơ đồ tư duy</span>
+ <h2 class="h2 rv">Bức tranh toàn cảnh</h2>
+ <p class="lead rv">Bốn nhánh nối với một trung tâm: vì sao cần quản lí thời gian, điều gì xảy ra nếu làm kém, làm thế nào và kết quả hướng tới. Di chuột hoặc chạm vào từng nhánh để làm nổi bật đường nối.</p>
+ <div class="mm" id="mm"><svg aria-hidden="true"></svg><div class="mmc" id="mmc">QUẢN LÍ THỜI GIAN HIỆU QUẢ</div></div>
+</section>
+
+<section class="sec" id="phuong-phap" data-glow=".7">
+ <span class="tag rv">Nội dung 3</span>
+ <h2 class="h2 rv">Học sinh nên làm gì để quản lí thời gian tốt hơn?</h2>
+ <p class="lead rv">Một quy trình bảy bước, đi từ mục tiêu đến việc nhìn lại cuối ngày.</p>
+ <div class="route" id="route"><div class="rl"><div class="rf" id="rf"></div></div></div>
+ <p class="msg rv">“Điều quan trọng nhất là <b>bắt đầu thực hiện</b>, thay vì chỉ lập kế hoạch rồi để đó.”</p>
+</section>
+
+<section class="sec end" id="ket-luan" data-glow="1">
+ <svg class="orbit conv" aria-hidden="true"><use href="#orb"/></svg>
+ <span class="tag rv">Kết luận</span>
+ <h2 class="h2 rv">Bắt đầu từ hôm nay</h2>
+ <p class="lead rv">Thời gian mỗi ngày đều có giới hạn, nhưng cách chúng ta sử dụng nó có thể tạo nên sự khác biệt lớn. Biết quản lí thời gian giúp học sinh học tập hiệu quả hơn, sống cân bằng hơn và từng bước trưởng thành.</p>
+ <p class="fin rv" style="--dl:.15s">Vì thế, hãy bắt đầu từ những thay đổi nhỏ ngay hôm nay: làm việc đúng lúc, biết ưu tiên điều quan trọng và dành chỗ cho cả nghỉ ngơi lẫn những điều mình yêu thích.</p>
+ <div class="sig rv" style="--dl:.3s"><span class="ext" aria-hidden="true">PHẠM NGUYỄN GIA HUY</span><span class="face">PHẠM NGUYỄN GIA HUY</span></div>
+ <p class="src rv">Giáo dục công dân — Quản lí thời gian hiệu quả</p>
+</section>
+</main>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const root = document.documentElement;
+const nm = $("#name"), bar = $("#bar"), hero = $("#hero"), bg = $("#bg"), par = $("#par"), cur = $("#cur"), spf = $("#sp i");
+
+/* ---------- Dữ liệu nội dung (từ tệp Word) ---------- */
+const BR = [
+ ["A", "Lợi ích", "#69E5FF", ["Học tập chủ động", "Tinh thần thoải mái", "Phát triển bản thân", "Tự giác và trách nhiệm", "Tiến gần đến mục tiêu"]],
+ ["B", "Hệ quả khi quản lí kém", "#A99BFF", ["Trì hoãn", "Chậm tiến độ", "Bài tập qua loa", "Thiếu thời gian nghỉ ngơi", "Căng thẳng và bỏ lỡ cơ hội"]],
+ ["C", "Phương pháp thực hiện", "#6FA8FF", ["Xác định mục tiêu ngày hoặc tuần", "Ghi lại những việc cần hoàn thành", "Ưu tiên nhiệm vụ quan trọng", "Chia việc lớn thành các bước nhỏ", "Phân bổ thời gian phù hợp", "Hạn chế thông báo gây mất tập trung", "Nghỉ ngắn sau mỗi khoảng làm việc", "Cuối ngày đánh giá và điều chỉnh kế hoạch"]],
+ ["D", "Kết quả hướng tới", "#7CF0D0", ["Học tập hiệu quả hơn", "Sinh hoạt cân bằng hơn", "Có thời gian nghỉ ngơi", "Duy trì kỉ luật", "Từng bước trưởng thành"]]
+];
+const ST = [
+ ["Xác định mục tiêu", "Đặt mục tiêu cụ thể cho ngày hoặc tuần."],
+ ["Ghi ra việc cần làm", "Ghi ra những việc cần hoàn thành."],
+ ["Ưu tiên việc quan trọng", "Hãy ưu tiên nhiệm vụ quan trọng."],
+ ["Chia nhỏ công việc", "Chia việc lớn thành các bước nhỏ và dành thời gian phù hợp cho từng việc."],
+ ["Giữ sự tập trung", "Trong lúc học, hạn chế thông báo gây mất tập trung."],
+ ["Nghỉ ngắn", "Sau mỗi khoảng làm việc, nghỉ ngắn để lấy lại năng lượng."],
+ ["Nhìn lại và điều chỉnh", "Cuối ngày, xem lại việc nào đã hoàn thành và điều chỉnh kế hoạch cho hôm sau."]
+];
+const mm = $("#mm"), mmc = $("#mmc"), msvg = $("svg", mm), route = $("#route"), rf = $("#rf");
+BR.forEach(([k, t, c, l], i) => {
+ const d = document.createElement("div");
+ d.className = "br"; d.tabIndex = 0; d.style.cssText = `--c:${c};--i:${i}`;
+ d.innerHTML = `<h3><small>${k}</small>${t}</h3><ul>${l.map(x => `<li>${x}</li>`).join("")}</ul>`;
+ const on = () => { d.classList.add("act"); mm.classList.add("dim"); $$(".ln", mm)[i]?.classList.add("hi"); };
+ const off = () => { d.classList.remove("act"); mm.classList.remove("dim"); $$(".ln", mm)[i]?.classList.remove("hi"); };
+ d.addEventListener("pointerenter", on); d.addEventListener("pointerleave", off); d.addEventListener("focus", on); d.addEventListener("blur", off);
+ mm.append(d);
+});
+ST.forEach(([t, p], i) => {
+ const s = document.createElement("div");
+ s.className = "st"; s.style.setProperty("--i", i + 1);
+ s.innerHTML = `<div class="nd"><b>${i + 1}</b></div><h3>${t}</h3><p>${p}</p>`;
+ route.append(s);
+});
+
+/* ---------- Tách từ cho tiêu đề (giữ nguyên văn bản gốc) ---------- */
+$$(".split").forEach(el => {
+ const ws = el.textContent.trim().split(/\s+/); el.textContent = "";
+ ws.forEach((w, i) => { const s = document.createElement("span"); s.className = "w"; s.style.setProperty("--i", i); s.textContent = w; el.append(s, " "); });
+});
+
+/* ---------- Đo đạc & bố trí lại khi đổi kích thước ---------- */
+let vw, vh, W, H, fs, x0, y0, x1, y1, s1, safe, rtTop = 0, rtH = 1, stY = [];
+let mx = 0, my = 0, cx = 0, cy = 0, mxp = 0, myp = 0, pcx = 0, pcy = 0, raf = 0;
+function layoutMap() {
+ const mob = vw <= 820, r = $$(".br", mm).map(n => ({ l: n.offsetLeft, r: n.offsetLeft + n.offsetWidth, t: n.offsetTop, b: n.offsetTop + n.offsetHeight }));
+ let paths;
+ if (!mob) {
+  const yy = (Math.max(r[0].b, r[1].b) + r[2].t) / 2, xx = mm.offsetWidth / 2;
+  mmc.style.top = yy + "px";
+  const pts = [[r[0].r, r[0].b], [r[1].l, r[1].b], [r[2].r, r[2].t], [r[3].l, r[3].t]];
+  paths = pts.map(([x, y]) => `M${xx},${yy}Q${x},${yy} ${x},${y}`);
+ } else {
+  mmc.style.top = "";
+  const cb = mmc.offsetTop + mmc.offsetHeight, tx = 16;
+  paths = r.map(q => `M${tx},${cb}V${q.t + 28}H${q.l}`);
+ }
+ msvg.innerHTML = paths.map((d, i) => `<path class="ln" pathLength="1" style="--c:${BR[i][2]};--i:${i}" d="${d}"/>`).join("");
+}
+function measure() {
+ vw = innerWidth; vh = innerHeight;
+ W = nm.offsetWidth; H = nm.offsetHeight;
+ fs = parseFloat(getComputedStyle(nm).fontSize);
+ safe = parseFloat(getComputedStyle(root).paddingTop) || 0;
+ const sp = $("#spacer"); sp.style.height = H + "px";
+ const r = sp.getBoundingClientRect();
+ x0 = vw / 2; y0 = r.top + scrollY + H / 2;
+ const pad = Math.min(Math.max(20, vw * .05), 64), gx = Math.max(pad, (vw - 1180) / 2);
+ s1 = (vw < 600 ? 11.5 : 13.5) / fs;
+ x1 = gx + W * s1 / 2; y1 = safe + 33;
+ layoutMap();
+ rtTop = route.getBoundingClientRect().top + scrollY; rtH = route.offsetHeight || 1;
+ stY = $$(".st", route).map(s => s.offsetTop + 28);
+ req();
+}
+
+/* ---------- Vòng lặp hoạt ảnh (chỉ chạy khi cần) ---------- */
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const steps = $$(".st", route);
+function tick() {
+ raf = 0;
+ const sy = Math.max(0, scrollY), max = Math.max(1, root.scrollHeight - vh);
+ const p = clamp(sy / (vh * .8)), e = p * p * (3 - 2 * p), k = 1 - e;
+ cx += (mx - cx) * .08; cy += (my - cy) * .08; pcx += (mxp - pcx) * .12; pcy += (myp - pcy) * .12;
+ // Morph tên: tịnh tiến theo quỹ đạo cong, thu nhỏ, đổi góc nghiêng và độ dày 3D
+ const x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e - Math.sin(Math.PI * e) * vh * .06, s = 1 + (s1 - 1) * e;
+ const ry = -8 * k - 3 * e + cx * 7 * k, rx = 6 * k - cy * 5 * k;
+ nm.style.transform = `translate3d(${(x - W / 2).toFixed(2)}px,${(y - H / 2).toFixed(2)}px,0) perspective(1100px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${s.toFixed(4)})`;
+ nm.style.setProperty("--d", (1 - .4 * e).toFixed(3));
+ nm.style.setProperty("--gl", Math.sin(Math.PI * e).toFixed(3));
+ nm.classList.toggle("live", p < .3);
+ if (p >= .3) nm.classList.remove("hot");
+ hero.style.setProperty("--p", p.toFixed(3));
+ bar.classList.toggle("on", p > .72);
+ spf.style.transform = `scaleY(${clamp(sy / max).toFixed(4)})`;
+ bg.style.setProperty("--sy", sy.toFixed(1));
+ par.style.transform = `translate3d(${(-cx * 26).toFixed(1)}px,${(-cy * 18).toFixed(1)}px,0)`;
+ cur.style.transform = `translate3d(${pcx.toFixed(1)}px,${pcy.toFixed(1)}px,0)`;
+ // Tuyến đường: đường nối vẽ theo cuộn, các mốc sáng lên tuần tự
+ const f = clamp((sy + vh * .6 - rtTop) / rtH);
+ rf.style.transform = `scaleY(${f.toFixed(4)})`;
+ steps.forEach((el, i) => el.classList.toggle("on", f * rtH >= stY[i]));
+ if (Math.abs(mx - cx) > .002 || Math.abs(my - cy) > .002 || Math.abs(mxp - pcx) > .5 || Math.abs(myp - pcy) > .5) req();
+}
+function req() { if (!raf) raf = requestAnimationFrame(tick); }
+
+addEventListener("scroll", req, { passive: true });
+addEventListener("resize", () => { cancelAnimationFrame(raf); raf = 0; measure(); });
+if (!RM) {
+ addEventListener("pointermove", e => {
+  if (e.pointerType === "touch") return;
+  mx = e.clientX / vw * 2 - 1; my = e.clientY / vh * 2 - 1; mxp = e.clientX; myp = e.clientY; req();
+ }, { passive: true });
+ document.addEventListener("pointerleave", () => { mx = my = 0; req(); });
+ nm.addEventListener("pointerenter", () => { if (nm.classList.contains("live")) nm.classList.add("hot"); });
+ nm.addEventListener("pointerleave", () => nm.classList.remove("hot"));
+}
+document.addEventListener("visibilitychange", () => root.classList.toggle("idle", document.hidden));
+
+/* ---------- Hiện nội dung khi cuộn tới / bật-tắt hoạt ảnh phần xa màn hình ---------- */
+const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: .12, rootMargin: "0px 0px -6% 0px" });
+$$(".rv,.wr,.col,.mm,.sec").forEach(n => io.observe(n));
+const vis = new IntersectionObserver(es => es.forEach(en => en.target.classList.toggle("vis", en.isIntersecting)), { rootMargin: "100px" });
+const scene = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) bg.style.setProperty("--glow", en.target.dataset.glow || ".6"); }), { rootMargin: "-45% 0px -45% 0px" });
+$$(".sec,#hero").forEach(s => { vis.observe(s); scene.observe(s); });
+
+measure();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+addEventListener("load", measure);
+})();
+</script>
+</body>
+</html>
